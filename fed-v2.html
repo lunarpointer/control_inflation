@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Can the Fed Control Inflation and Maintain Full Employment?</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --navy: #1B365D;      /* Fed Funds Rate */
+      --crimson: #C8102E;   /* CPI Inflation YoY % */
+      --teal: #008080;      /* Unemployment Rate */
+      --slate: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --accent-bg: #F1F5F9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .nav-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--navy);
+      width: 16.66%;
+      transition: width 0.25s ease;
+    }
+
+    /* Slide Container */
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2.25rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      animation: fadeIn 0.22s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      line-height: 1.22;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 1.02rem;
+      color: #334155;
+      max-width: 920px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Color Legend Chips */
+    .legend-bar {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .card-box {
+      background: var(--accent-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .card-box h3 {
+      font-size: 0.95rem;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-box p, .card-box li {
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .card-box ul {
+      padding-left: 1.1rem;
+      margin-top: 0.35rem;
+    }
+
+    /* KPI Callouts */
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .kpi.crimson { border-top-color: var(--crimson); }
+    .kpi.teal { border-top-color: var(--teal); }
+    .kpi.neutral { border-top-color: var(--muted); }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--slate);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Chart Container */
+    .chart-wrap {
+      width: 100%;
+      height: 410px;
+      margin: 0.75rem 0 1rem;
+    }
+
+    /* Video Resource Strip */
+    .video-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 0.9rem 1.15rem;
+      margin-top: 0.75rem;
+    }
+
+    .video-box strong {
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+
+    .video-box p {
+      font-size: 0.84rem;
+      color: #334155;
+      margin-top: 0.15rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--navy);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--navy);
+      border: 1px solid var(--navy);
+    }
+
+    .video-embed {
+      display: none;
+      margin-top: 0.85rem;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      max-width: 680px;
+      border: 1px solid var(--border);
+    }
+
+    .video-embed.open { display: block; }
+    .video-embed iframe { width: 100%; height: 100%; border: 0; }
+
+    /* Source Footer */
+    .source-footer {
+      margin-top: 1.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto 1.5rem;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .slide { padding: 1.25rem; }
+      h1 { font-size: 1.4rem; }
+      .chart-wrap { height: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Federal Reserve Dual Mandate (Oct 2001 – Sep 2026)</div>
+    <nav class="nav-pills" id="navPills" aria-label="Slide Navigation">
+      <button class="nav-pill active" data-slide="0">1. Mandate</button>
+      <button class="nav-pill" data-slide="1">2. Mechanism</button>
+      <button class="nav-pill" data-slide="2">3. Inflation</button>
+      <button class="nav-pill" data-slide="3">4. Employment</button>
+      <button class="nav-pill" data-slide="4">5. Trade-Off</button>
+      <button class="nav-pill" data-slide="5">6. Verdict</button>
+    </nav>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active" id="slide-0">
+      <div class="slide-kicker">Slide 1 of 6 · Setup &amp; Story Development Focus</div>
+      <h1>Has the Fed Fulfilled Its Congressional Dual Mandate Over the Last 25 Years?</h1>
+      <p class="lead">
+        Congress tasked the Federal Reserve with two competing objectives: <strong>price stability</strong> (~2% annual CPI inflation) and <strong>maximum employment</strong> (~4.5% natural unemployment benchmark). Using 299 monthly observations from official BLS and FRED series (October 2001 – September 2026), this interactive story evaluates how effectively a single interest-rate lever balanced both goals across three major macroeconomic shocks.
+      </p>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch" style="background:var(--navy)"></span> Effective Fed Funds Rate (FRED)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--crimson)"></span> CPI Inflation YoY % (BLS)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--teal)"></span> Unemployment Rate % (BLS)</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3>Story Development Focus</h3>
+          <ul>
+            <li><strong>Story Framework:</strong> Setup (Mandate &amp; Mechanism) → Conflict (Shocks &amp; Policy Lags) → Resolution (25-Year Monthly Scorecard).</li>
+            <li><strong>Slide Messaging Technique:</strong> Action-title headlines state the analytical takeaway first; charts provide immediate empirical proof.</li>
+            <li><strong>Audience:</strong> Policy-literate general readers and decision-makers seeking clear, jargon-free evidence.</li>
+          </ul>
+        </div>
+        <div class="card-box">
+          <h3>Visual &amp; Technical Standards</h3>
+          <ul>
+            <li><strong>Visual Selection Framework:</strong> Focused single-series monthly trends, shaded NBER recession bands, Phillips Curve regime scatter, and a mandate scorecard.</li>
+            <li><strong>Technology &amp; Tools:</strong> Self-contained HTML/CSS/JavaScript with <strong>Plotly.js</strong> deployed via GitHub Pages.</li>
+            <li><strong>Data Fidelity:</strong> Unmanipulated monthly series from BLS (CPIAUCSL, UNRATE) and FRED (FEDFUNDS), Oct 2001 – Sep 2026 (Oct 2025 omitted where BLS series were unavailable).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="source-footer">
+        <span>Sources: Bureau of Labor Statistics (CPIAUCSL, UNRATE); Federal Reserve Board / FRED (FEDFUNDS).</span>
+        <span>Tip: Use ← and → arrow keys to navigate slides.</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" id="slide-1">
+      <div class="slide-kicker">Slide 2 of 6 · The Policy Lever</div>
+      <h1>The Fed Steers the Economy by Pushing the Funds Rate Between 0.05% and 5.33%</h1>
+      <p class="lead">
+        Because the Fed cannot directly expand supply, it raises the overnight federal funds rate to cool demand—reaching 5.33% in August 2023—and cuts it near zero during recessions to stimulate borrowing and corporate hiring.
+      </p>
+
+      <div id="chart-fedfunds" class="chart-wrap"></div>
+
+      <div class="video-box">
+        <div>
+          <strong>Video Companion — The Wall Street Journal (5:19)</strong>
+          <p><em>How the Fed Steers Interest Rates to Guide the Entire Economy</em>: Explains how reserve balances and reverse repos set the rate corridor.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="toggleVideo('vid-wsj')">Toggle Inline Video</button>
+          <a class="btn" href="https://www.youtube.com/watch?v=AkMsMDk_brU" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+        </div>
+      </div>
+      <div class="video-embed" id="vid-wsj">
+        <iframe src="https://www.youtube.com/embed/AkMsMDk_brU" title="WSJ: How the Fed Steers Interest Rates" allowfullscreen></iframe>
+      </div>
+
+      <div class="source-footer">
+        <span>Source: Federal Reserve Board via FRED (FEDFUNDS, monthly, Oct 2001 – Sep 2026); NBER recession shading.</span>
+        <span>Policy Lever: Navy (#1B365D)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" id="slide-2">
+      <div class="slide-kicker">Slide 3 of 6 · Mandate Pillar 1 — Price Stability</div>
+      <h1>Inflation Stayed Near 2% for a Decade—Before Spiking to 8.98% in 2022 and Re-Accelerating in 2026</h1>
+      <p class="lead">
+        After briefly dipping into deflation (-1.96% in July 2009), CPI YoY stayed anchored near 2% throughout the 2010s. Post-pandemic reopening pushed inflation to 8.98% in June 2022; tightening brought it down near 2.6% by early 2026 before renewed price pressures lifted it to 3.72% in September 2026.
+      </p>
+
+      <div id="chart-cpi" class="chart-wrap"></div>
+
+      <div class="source-footer">
+        <span>Source: Bureau of Labor Statistics via FRED (CPIAUCSL, 12-month YoY % change, Oct 2001 – Sep 2026).</span>
+        <span>Target Benchmark: 2.0% Annual Inflation</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" id="slide-3">
+      <div class="slide-kicker">Slide 4 of 6 · Mandate Pillar 2 — Full Employment</div>
+      <h1>Labor Markets Recovered Slowly After 2008, but Held Near 4% Through 2022–2026 Tightening</h1>
+      <p class="lead">
+        Unemployment peaked at 10.0% in October 2009 and took years to fall below 5%. Following the abrupt 14.8% COVID-19 spike in April 2020, the labor market rebounded to a 50-year low of 3.4% in April 2023 and remained resilient at 4.2% as of September 2026.
+      </p>
+
+      <div id="chart-unemp" class="chart-wrap"></div>
+
+      <div class="source-footer">
+        <span>Source: Bureau of Labor Statistics via FRED (UNRATE, seasonally adjusted monthly, Oct 2001 – Sep 2026).</span>
+        <span>Full Employment Benchmark: ≤ 4.5%</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" id="slide-4">
+      <div class="slide-kicker">Slide 5 of 6 · The Trade-Off &amp; Policy Lag</div>
+      <h1>Rate Hikes Act With a 6–24 Month Lag, Reshaping the Inflation–Unemployment Trade-Off</h1>
+      <p class="lead">
+        Plotting all 299 monthly observations of CPI against Unemployment reveals three distinct macroeconomic regimes: the flat Phillips Curve of the 2010s, the vertical inflation surge of 2021–2022, and disinflation during 2023–2026 without a 1980s-style unemployment spike.
+      </p>
+
+      <div id="chart-phillips" class="chart-wrap"></div>
+
+      <div class="video-box">
+        <div>
+          <strong>Video Companion — The Economist (8:14)</strong>
+          <p><em>How does raising interest rates control inflation?</em>: Breaks down transmission lags, wage-price spirals, and the risk of overtightening.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="toggleVideo('vid-econ')">Toggle Inline Video</button>
+          <a class="btn" href="https://www.youtube.com/watch?v=R8VBRCs2jTU" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+        </div>
+      </div>
+      <div class="video-embed" id="vid-econ">
+        <iframe src="https://www.youtube.com/embed/R8VBRCs2jTU" title="The Economist: How does raising interest rates control inflation?" allowfullscreen></iframe>
+      </div>
+
+      <div class="source-footer">
+        <span>Sources: Bureau of Labor Statistics via FRED (CPIAUCSL YoY %, UNRATE, Oct 2001 – Sep 2026).</span>
+        <span>Shaded Box: Dual Mandate Comfort Zone (CPI 1–3%, Unemp ≤ 4.5%)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" id="slide-5">
+      <div class="slide-kicker">Slide 6 of 6 · Final Verdict</div>
+      <h1>Verdict: The Fed Hit Both Targets Simultaneously in Only 21.4% of Months—Yet Anchors Them Over Cycles</h1>
+      <p class="lead">
+        Defining price stability as <strong>CPI YoY between 1.0% and 3.0%</strong> and full employment as <strong>Unemployment ≤ 4.5%</strong>, the monthly scorecard below shows how often the Fed achieved its Congressional mandate across the last 25 years.
+      </p>
+
+      <div class="grid-3" id="scorecardKpis"></div>
+      <div id="chart-scorecard" class="chart-wrap" style="height:310px;"></div>
+
+      <div class="card-box" style="margin-top:0.75rem;">
+        <h3>Answering Congress's Question</h3>
+        <p>
+          <strong>Partially—and asymmetrically.</strong> The Federal Reserve cannot prevent external shocks (financial crises, pandemics, or supply/energy shocks) from pushing inflation or unemployment off target in the short run. Yet over full economic cycles, the Fed Funds Rate has reliably re-anchored inflation expectations and supported durable expansions—bringing CPI down from 8.98% without triggering a mass-unemployment recession, even as renewed 2026 price pressures (3.72%) underscore how delicate the balance remains.
+        </p>
+      </div>
+
+      <div class="source-footer">
+        <span>Sources: BLS &amp; FRED (299 monthly observations, Oct 2001 – Sep 2026). Criteria: CPI 1.0%–3.0% AND Unemp ≤ 4.5%.</span>
+        <span>Optional Primer: <a href="https://www.youtube.com/watch?v=1dq7mMort9o" target="_blank" rel="noopener" style="color:var(--navy)">Crash Course Economics #10 ↗</a></span>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button class="btn btn-outline" id="prevBtn">← Previous</button>
+    <span class="slide-counter" id="slideCounter">Slide 1 of 6</span>
+    <button class="btn" id="nextBtn">Next →</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED 25-YEAR MONTHLY DATASET (BLS & FRED, Oct 2001 – Sep 2026)
+    // =========================================================================
+    const MACRO_DATA = [{"date":"2001-10-01","fed":2.49,"cpi":2.13,"unemp":5.3,"era":"2001\u20132007 Pre-GFC"},{"date":"2001-11-01","fed":2.09,"cpi":1.89,"unemp":5.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2001-12-01","fed":1.82,"cpi":1.6,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-01-01","fed":1.73,"cpi":1.2,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-02-01","fed":1.74,"cpi":1.14,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-03-01","fed":1.73,"cpi":1.36,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-04-01","fed":1.75,"cpi":1.64,"unemp":5.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-05-01","fed":1.75,"cpi":1.24,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-06-01","fed":1.75,"cpi":1.07,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-07-01","fed":1.73,"cpi":1.47,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-08-01","fed":1.74,"cpi":1.75,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-09-01","fed":1.75,"cpi":1.52,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-10-01","fed":1.75,"cpi":2.03,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-11-01","fed":1.34,"cpi":2.25,"unemp":5.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2002-12-01","fed":1.24,"cpi":2.48,"unemp":6.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-01-01","fed":1.24,"cpi":2.76,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-02-01","fed":1.26,"cpi":3.15,"unemp":5.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-03-01","fed":1.25,"cpi":3.03,"unemp":5.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-04-01","fed":1.26,"cpi":2.18,"unemp":6.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-05-01","fed":1.26,"cpi":1.89,"unemp":6.1,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-06-01","fed":1.22,"cpi":1.95,"unemp":6.3,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-07-01","fed":1.01,"cpi":2.06,"unemp":6.2,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-08-01","fed":1.03,"cpi":2.22,"unemp":6.1,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-09-01","fed":1.01,"cpi":2.38,"unemp":6.1,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-10-01","fed":1.01,"cpi":2.04,"unemp":6.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-11-01","fed":1.0,"cpi":1.93,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2003-12-01","fed":0.98,"cpi":2.04,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-01-01","fed":1.0,"cpi":2.03,"unemp":5.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-02-01","fed":1.01,"cpi":1.69,"unemp":5.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-03-01","fed":1.0,"cpi":1.74,"unemp":5.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-04-01","fed":1.0,"cpi":2.29,"unemp":5.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-05-01","fed":1.0,"cpi":2.9,"unemp":5.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-06-01","fed":1.03,"cpi":3.17,"unemp":5.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-07-01","fed":1.26,"cpi":2.94,"unemp":5.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-08-01","fed":1.43,"cpi":2.55,"unemp":5.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-09-01","fed":1.61,"cpi":2.54,"unemp":5.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-10-01","fed":1.76,"cpi":3.19,"unemp":5.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-11-01","fed":1.93,"cpi":3.62,"unemp":5.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2004-12-01","fed":2.16,"cpi":3.34,"unemp":5.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-01-01","fed":2.28,"cpi":2.84,"unemp":5.3,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-02-01","fed":2.5,"cpi":3.05,"unemp":5.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-03-01","fed":2.63,"cpi":3.21,"unemp":5.2,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-04-01","fed":2.79,"cpi":3.36,"unemp":5.2,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-05-01","fed":3.0,"cpi":2.87,"unemp":5.1,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-06-01","fed":3.04,"cpi":2.54,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-07-01","fed":3.26,"cpi":3.07,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-08-01","fed":3.5,"cpi":3.65,"unemp":4.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-09-01","fed":3.62,"cpi":4.74,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-10-01","fed":3.78,"cpi":4.35,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-11-01","fed":4.0,"cpi":3.34,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2005-12-01","fed":4.16,"cpi":3.34,"unemp":4.9,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-01-01","fed":4.29,"cpi":4.02,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-02-01","fed":4.49,"cpi":3.64,"unemp":4.8,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-03-01","fed":4.59,"cpi":3.42,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-04-01","fed":4.79,"cpi":3.61,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-05-01","fed":4.94,"cpi":3.98,"unemp":4.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-06-01","fed":4.99,"cpi":4.18,"unemp":4.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-07-01","fed":5.24,"cpi":4.1,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-08-01","fed":5.25,"cpi":3.93,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-09-01","fed":5.25,"cpi":2.01,"unemp":4.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-10-01","fed":5.25,"cpi":1.41,"unemp":4.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-11-01","fed":5.25,"cpi":1.97,"unemp":4.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2006-12-01","fed":5.24,"cpi":2.52,"unemp":4.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-01-01","fed":5.25,"cpi":2.08,"unemp":4.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-02-01","fed":5.26,"cpi":2.42,"unemp":4.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-03-01","fed":5.26,"cpi":2.8,"unemp":4.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-04-01","fed":5.25,"cpi":2.59,"unemp":4.5,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-05-01","fed":5.25,"cpi":2.71,"unemp":4.4,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-06-01","fed":5.25,"cpi":2.69,"unemp":4.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-07-01","fed":5.26,"cpi":2.32,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-08-01","fed":5.02,"cpi":1.9,"unemp":4.6,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-09-01","fed":4.94,"cpi":2.83,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-10-01","fed":4.76,"cpi":3.61,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-11-01","fed":4.49,"cpi":4.37,"unemp":4.7,"era":"2001\u20132007 Pre-GFC"},{"date":"2007-12-01","fed":4.24,"cpi":4.11,"unemp":5.0,"era":"2001\u20132007 Pre-GFC"},{"date":"2008-01-01","fed":3.94,"cpi":4.29,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-02-01","fed":2.98,"cpi":4.14,"unemp":4.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-03-01","fed":2.61,"cpi":3.97,"unemp":5.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-04-01","fed":2.28,"cpi":3.9,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-05-01","fed":1.98,"cpi":4.09,"unemp":5.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-06-01","fed":2.0,"cpi":4.94,"unemp":5.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-07-01","fed":2.01,"cpi":5.5,"unemp":5.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-08-01","fed":2.0,"cpi":5.31,"unemp":6.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-09-01","fed":1.81,"cpi":4.95,"unemp":6.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-10-01","fed":0.97,"cpi":3.73,"unemp":6.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-11-01","fed":0.39,"cpi":1.1,"unemp":6.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2008-12-01","fed":0.16,"cpi":-0.02,"unemp":7.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-01-01","fed":0.15,"cpi":-0.11,"unemp":7.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-02-01","fed":0.22,"cpi":0.01,"unemp":8.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-03-01","fed":0.18,"cpi":-0.45,"unemp":8.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-04-01","fed":0.15,"cpi":-0.58,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-05-01","fed":0.18,"cpi":-1.02,"unemp":9.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-06-01","fed":0.21,"cpi":-1.23,"unemp":9.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-07-01","fed":0.16,"cpi":-1.96,"unemp":9.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-08-01","fed":0.16,"cpi":-1.48,"unemp":9.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-09-01","fed":0.15,"cpi":-1.38,"unemp":9.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-10-01","fed":0.12,"cpi":-0.22,"unemp":10.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-11-01","fed":0.12,"cpi":1.91,"unemp":9.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2009-12-01","fed":0.12,"cpi":2.81,"unemp":9.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-01-01","fed":0.11,"cpi":2.62,"unemp":9.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-02-01","fed":0.13,"cpi":2.15,"unemp":9.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-03-01","fed":0.16,"cpi":2.29,"unemp":9.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-04-01","fed":0.2,"cpi":2.21,"unemp":9.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-05-01","fed":0.2,"cpi":2.0,"unemp":9.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-06-01","fed":0.18,"cpi":1.12,"unemp":9.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-07-01","fed":0.18,"cpi":1.34,"unemp":9.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-08-01","fed":0.19,"cpi":1.15,"unemp":9.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-09-01","fed":0.19,"cpi":1.12,"unemp":9.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-10-01","fed":0.19,"cpi":1.17,"unemp":9.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-11-01","fed":0.19,"cpi":1.08,"unemp":9.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2010-12-01","fed":0.18,"cpi":1.44,"unemp":9.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-01-01","fed":0.17,"cpi":1.7,"unemp":9.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-02-01","fed":0.16,"cpi":2.12,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-03-01","fed":0.14,"cpi":2.62,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-04-01","fed":0.1,"cpi":3.08,"unemp":9.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-05-01","fed":0.09,"cpi":3.46,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-06-01","fed":0.09,"cpi":3.5,"unemp":9.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-07-01","fed":0.07,"cpi":3.58,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-08-01","fed":0.1,"cpi":3.75,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-09-01","fed":0.08,"cpi":3.81,"unemp":9.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-10-01","fed":0.07,"cpi":3.52,"unemp":8.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-11-01","fed":0.08,"cpi":3.45,"unemp":8.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2011-12-01","fed":0.07,"cpi":3.06,"unemp":8.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-01-01","fed":0.08,"cpi":3.01,"unemp":8.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-02-01","fed":0.1,"cpi":2.9,"unemp":8.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-03-01","fed":0.13,"cpi":2.58,"unemp":8.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-04-01","fed":0.14,"cpi":2.27,"unemp":8.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-05-01","fed":0.16,"cpi":1.74,"unemp":8.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-06-01","fed":0.16,"cpi":1.65,"unemp":8.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-07-01","fed":0.16,"cpi":1.42,"unemp":8.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-08-01","fed":0.13,"cpi":1.69,"unemp":8.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-09-01","fed":0.14,"cpi":1.95,"unemp":7.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-10-01","fed":0.16,"cpi":2.16,"unemp":7.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-11-01","fed":0.16,"cpi":1.8,"unemp":7.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2012-12-01","fed":0.16,"cpi":1.76,"unemp":7.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-01-01","fed":0.14,"cpi":1.68,"unemp":8.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-02-01","fed":0.15,"cpi":2.02,"unemp":7.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-03-01","fed":0.14,"cpi":1.52,"unemp":7.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-04-01","fed":0.15,"cpi":1.14,"unemp":7.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-05-01","fed":0.11,"cpi":1.39,"unemp":7.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-06-01","fed":0.09,"cpi":1.72,"unemp":7.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-07-01","fed":0.09,"cpi":1.89,"unemp":7.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-08-01","fed":0.08,"cpi":1.54,"unemp":7.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-09-01","fed":0.08,"cpi":1.09,"unemp":7.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-10-01","fed":0.09,"cpi":0.88,"unemp":7.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-11-01","fed":0.08,"cpi":1.23,"unemp":6.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2013-12-01","fed":0.09,"cpi":1.51,"unemp":6.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-01-01","fed":0.07,"cpi":1.56,"unemp":6.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-02-01","fed":0.07,"cpi":1.12,"unemp":6.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-03-01","fed":0.08,"cpi":1.61,"unemp":6.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-04-01","fed":0.09,"cpi":2.02,"unemp":6.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-05-01","fed":0.09,"cpi":2.17,"unemp":6.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-06-01","fed":0.1,"cpi":2.06,"unemp":6.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-07-01","fed":0.09,"cpi":1.97,"unemp":6.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-08-01","fed":0.09,"cpi":1.72,"unemp":6.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-09-01","fed":0.09,"cpi":1.68,"unemp":5.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-10-01","fed":0.09,"cpi":1.61,"unemp":5.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-11-01","fed":0.09,"cpi":1.23,"unemp":5.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2014-12-01","fed":0.12,"cpi":0.65,"unemp":5.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-01-01","fed":0.11,"cpi":-0.23,"unemp":5.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-02-01","fed":0.11,"cpi":-0.09,"unemp":5.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-03-01","fed":0.11,"cpi":-0.02,"unemp":5.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-04-01","fed":0.12,"cpi":-0.1,"unemp":5.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-05-01","fed":0.12,"cpi":0.04,"unemp":5.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-06-01","fed":0.13,"cpi":0.18,"unemp":5.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-07-01","fed":0.13,"cpi":0.23,"unemp":5.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-08-01","fed":0.14,"cpi":0.24,"unemp":5.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-09-01","fed":0.14,"cpi":0.01,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-10-01","fed":0.12,"cpi":0.13,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-11-01","fed":0.12,"cpi":0.44,"unemp":5.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2015-12-01","fed":0.24,"cpi":0.64,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-01-01","fed":0.34,"cpi":1.24,"unemp":4.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-02-01","fed":0.38,"cpi":0.85,"unemp":4.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-03-01","fed":0.36,"cpi":0.89,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-04-01","fed":0.37,"cpi":1.17,"unemp":5.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-05-01","fed":0.37,"cpi":1.08,"unemp":4.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-06-01","fed":0.38,"cpi":1.08,"unemp":4.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-07-01","fed":0.39,"cpi":0.87,"unemp":4.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-08-01","fed":0.4,"cpi":1.06,"unemp":4.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-09-01","fed":0.4,"cpi":1.55,"unemp":5.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-10-01","fed":0.4,"cpi":1.69,"unemp":4.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-11-01","fed":0.41,"cpi":1.68,"unemp":4.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2016-12-01","fed":0.54,"cpi":2.05,"unemp":4.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-01-01","fed":0.65,"cpi":2.51,"unemp":4.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-02-01","fed":0.66,"cpi":2.81,"unemp":4.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-03-01","fed":0.79,"cpi":2.44,"unemp":4.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-04-01","fed":0.9,"cpi":2.18,"unemp":4.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-05-01","fed":0.91,"cpi":1.86,"unemp":4.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-06-01","fed":1.04,"cpi":1.64,"unemp":4.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-07-01","fed":1.15,"cpi":1.73,"unemp":4.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-08-01","fed":1.16,"cpi":1.93,"unemp":4.4,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-09-01","fed":1.15,"cpi":2.18,"unemp":4.3,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-10-01","fed":1.15,"cpi":2.02,"unemp":4.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-11-01","fed":1.16,"cpi":2.17,"unemp":4.2,"era":"2008\u20132019 GFC & Recovery"},{"date":"2017-12-01","fed":1.3,"cpi":2.13,"unemp":4.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-01-01","fed":1.41,"cpi":2.15,"unemp":4.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-02-01","fed":1.42,"cpi":2.26,"unemp":4.1,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-03-01","fed":1.51,"cpi":2.33,"unemp":4.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-04-01","fed":1.69,"cpi":2.47,"unemp":4.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-05-01","fed":1.7,"cpi":2.78,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-06-01","fed":1.82,"cpi":2.81,"unemp":4.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-07-01","fed":1.91,"cpi":2.85,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-08-01","fed":1.91,"cpi":2.64,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-09-01","fed":1.95,"cpi":2.33,"unemp":3.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-10-01","fed":2.19,"cpi":2.49,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-11-01","fed":2.2,"cpi":2.15,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2018-12-01","fed":2.27,"cpi":2.0,"unemp":3.9,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-01-01","fed":2.4,"cpi":1.49,"unemp":4.0,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-02-01","fed":2.4,"cpi":1.52,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-03-01","fed":2.41,"cpi":1.88,"unemp":3.8,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-04-01","fed":2.42,"cpi":2.0,"unemp":3.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-05-01","fed":2.39,"cpi":1.8,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-06-01","fed":2.38,"cpi":1.67,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-07-01","fed":2.4,"cpi":1.83,"unemp":3.7,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-08-01","fed":2.13,"cpi":1.74,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-09-01","fed":2.04,"cpi":1.68,"unemp":3.5,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-10-01","fed":1.83,"cpi":1.73,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-11-01","fed":1.55,"cpi":2.09,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2019-12-01","fed":1.55,"cpi":2.32,"unemp":3.6,"era":"2008\u20132019 GFC & Recovery"},{"date":"2020-01-01","fed":1.55,"cpi":2.6,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-02-01","fed":1.58,"cpi":2.34,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-03-01","fed":0.65,"cpi":1.49,"unemp":4.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-04-01","fed":0.05,"cpi":0.31,"unemp":14.8,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-05-01","fed":0.05,"cpi":0.2,"unemp":13.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-06-01","fed":0.08,"cpi":0.72,"unemp":11.0,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-07-01","fed":0.09,"cpi":1.0,"unemp":10.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-08-01","fed":0.1,"cpi":1.28,"unemp":8.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-09-01","fed":0.09,"cpi":1.39,"unemp":7.8,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-10-01","fed":0.09,"cpi":1.23,"unemp":6.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-11-01","fed":0.09,"cpi":1.18,"unemp":6.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2020-12-01","fed":0.09,"cpi":1.32,"unemp":6.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-01-01","fed":0.09,"cpi":1.37,"unemp":6.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-02-01","fed":0.08,"cpi":1.67,"unemp":6.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-03-01","fed":0.07,"cpi":2.67,"unemp":6.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-04-01","fed":0.07,"cpi":4.13,"unemp":6.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-05-01","fed":0.06,"cpi":4.92,"unemp":5.8,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-06-01","fed":0.08,"cpi":5.3,"unemp":5.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-07-01","fed":0.1,"cpi":5.25,"unemp":5.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-08-01","fed":0.09,"cpi":5.15,"unemp":5.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-09-01","fed":0.08,"cpi":5.35,"unemp":4.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-10-01","fed":0.08,"cpi":6.24,"unemp":4.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-11-01","fed":0.08,"cpi":6.9,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2021-12-01","fed":0.08,"cpi":7.17,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-01-01","fed":0.08,"cpi":7.56,"unemp":4.0,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-02-01","fed":0.08,"cpi":7.94,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-03-01","fed":0.2,"cpi":8.57,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-04-01","fed":0.33,"cpi":8.23,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-05-01","fed":0.77,"cpi":8.54,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-06-01","fed":1.21,"cpi":8.98,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-07-01","fed":1.68,"cpi":8.46,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-08-01","fed":2.33,"cpi":8.22,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-09-01","fed":2.56,"cpi":8.19,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-10-01","fed":3.08,"cpi":7.76,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-11-01","fed":3.78,"cpi":7.12,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2022-12-01","fed":4.1,"cpi":6.4,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-01-01","fed":4.33,"cpi":6.33,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-02-01","fed":4.57,"cpi":5.96,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-03-01","fed":4.65,"cpi":4.92,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-04-01","fed":4.83,"cpi":4.95,"unemp":3.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-05-01","fed":5.06,"cpi":4.13,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-06-01","fed":5.08,"cpi":3.07,"unemp":3.6,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-07-01","fed":5.12,"cpi":3.29,"unemp":3.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-08-01","fed":5.33,"cpi":3.72,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-09-01","fed":5.33,"cpi":3.69,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-10-01","fed":5.33,"cpi":3.25,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-11-01","fed":5.33,"cpi":3.13,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2023-12-01","fed":5.33,"cpi":3.32,"unemp":3.8,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-01-01","fed":5.33,"cpi":3.09,"unemp":3.7,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-02-01","fed":5.33,"cpi":3.16,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-03-01","fed":5.33,"cpi":3.49,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-04-01","fed":5.33,"cpi":3.36,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-05-01","fed":5.33,"cpi":3.24,"unemp":3.9,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-06-01","fed":5.33,"cpi":2.97,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-07-01","fed":5.33,"cpi":2.94,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-08-01","fed":5.33,"cpi":2.61,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-09-01","fed":5.13,"cpi":2.43,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-10-01","fed":4.83,"cpi":2.58,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-11-01","fed":4.64,"cpi":2.72,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2024-12-01","fed":4.48,"cpi":2.87,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-01-01","fed":4.33,"cpi":2.99,"unemp":4.0,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-02-01","fed":4.33,"cpi":2.8,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-03-01","fed":4.33,"cpi":2.38,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-04-01","fed":4.33,"cpi":2.33,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-05-01","fed":4.33,"cpi":2.38,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-06-01","fed":4.33,"cpi":2.68,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-07-01","fed":4.33,"cpi":2.74,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-08-01","fed":4.33,"cpi":2.94,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-09-01","fed":4.22,"cpi":3.02,"unemp":4.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-11-01","fed":3.88,"cpi":2.7,"unemp":4.5,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2025-12-01","fed":3.72,"cpi":2.65,"unemp":4.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-01-01","fed":3.64,"cpi":2.39,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-02-01","fed":3.64,"cpi":2.43,"unemp":4.4,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-03-01","fed":3.64,"cpi":3.29,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-04-01","fed":3.64,"cpi":3.78,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-05-01","fed":3.63,"cpi":4.17,"unemp":4.3,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-06-01","fed":3.63,"cpi":3.46,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-07-01","fed":3.63,"cpi":3.3,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-08-01","fed":3.63,"cpi":3.35,"unemp":4.1,"era":"2020\u20132026 Pandemic & Tightening"},{"date":"2026-09-01","fed":3.75,"cpi":3.72,"unemp":4.2,"era":"2020\u20132026 Pandemic & Tightening"}];
+
+    const dates = MACRO_DATA.map(d => d.date);
+    const fedRates = MACRO_DATA.map(d => d.fed);
+    const cpiRates = MACRO_DATA.map(d => d.cpi);
+    const unempRates = MACRO_DATA.map(d => d.unemp);
+
+    const COLORS = {
+      navy: "#1B365D",
+      crimson: "#C8102E",
+      teal: "#008080",
+      gray: "#94A3B8",
+      recession: "rgba(148, 163, 184, 0.22)"
+    };
+
+    const RECESSION_SHAPES = [
+      { type: "rect", xref: "x", yref: "paper", x0: "2001-10-01", x1: "2001-11-01", y0: 0, y1: 1, fillcolor: COLORS.recession, line: { width: 0 } },
+      { type: "rect", xref: "x", yref: "paper", x0: "2007-12-01", x1: "2009-06-01", y0: 0, y1: 1, fillcolor: COLORS.recession, line: { width: 0 } },
+      { type: "rect", xref: "x", yref: "paper", x0: "2020-02-01", x1: "2020-04-01", y0: 0, y1: 1, fillcolor: COLORS.recession, line: { width: 0 } }
+    ];
+
+    const BASE_LAYOUT = {
+      font: { family: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", color: "#1E293B" },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      margin: { t: 30, r: 30, b: 48, l: 55 },
+      hovermode: "x unified",
+      xaxis: { showgrid: false, zeroline: false },
+      yaxis: { gridcolor: "#E2E8F0", zeroline: true, zerolinecolor: "#CBD5E1", ticksuffix: "%" }
+    };
+
+    const PLOT_CONFIG = { responsive: true, displayModeBar: false };
+    const renderedSlides = new Set();
+
+    // =========================================================================
+    // 2. CHART RENDERERS
+    // =========================================================================
+    function renderSlideChart(index) {
+      if (index === 1 && !renderedSlides.has(1)) {
+        Plotly.newPlot("chart-fedfunds", [{
+          x: dates,
+          y: fedRates,
+          type: "scatter",
+          mode: "lines",
+          name: "Fed Funds Rate",
+          line: { color: COLORS.navy, width: 2.6 },
+          hovertemplate: "%{x|%b %Y}: <b>%{y:.2f}%</b><extra></extra>"
+        }], {
+          ...BASE_LAYOUT,
+          shapes: RECESSION_SHAPES,
+          yaxis: { ...BASE_LAYOUT.yaxis, title: "Effective Rate (%)", range: [0, 6.2] },
+          annotations: [
+            { x: "2012-01-01", y: 0.08, text: "Zero-Rate Era (2009–2015)", showarrow: true, arrowhead: 2, ax: 0, ay: -55, font: { size: 12, color: COLORS.navy } },
+            { x: "2023-08-01", y: 5.33, text: "Tightening Peak: 5.33% (Aug 2023)", showarrow: true, arrowhead: 2, ax: -95, ay: -22, font: { size: 12, color: COLORS.navy } }
+          ]
+        }, PLOT_CONFIG);
+        renderedSlides.add(1);
+      }
+
+      if (index === 2 && !renderedSlides.has(2)) {
+        Plotly.newPlot("chart-cpi", [{
+          x: dates,
+          y: cpiRates,
+          type: "scatter",
+          mode: "lines",
+          name: "CPI YoY %",
+          line: { color: COLORS.crimson, width: 2.5 },
+          hovertemplate: "%{x|%b %Y}: <b>%{y:.2f}%</b><extra></extra>"
+        }], {
+          ...BASE_LAYOUT,
+          shapes: [
+            ...RECESSION_SHAPES,
+            { type: "line", xref: "paper", x0: 0, x1: 1, y0: 2.0, y1: 2.0, line: { color: "#334155", width: 2, dash: "dash" } }
+          ],
+          yaxis: { ...BASE_LAYOUT.yaxis, title: "12-Month CPI Change (%)", range: [-2.6, 10.2] },
+          annotations: [
+            { x: "2004-06-01", y: 2.0, text: "Fed 2% Target", showarrow: false, yshift: 12, font: { size: 11, color: "#334155" } },
+            { x: "2009-07-01", y: -1.96, text: "GFC Deflation: -1.96%", showarrow: true, arrowhead: 2, ax: 55, ay: 18, font: { size: 11, color: "#475569" } },
+            { x: "2022-06-01", y: 8.98, text: "40-Year High: 8.98% (Jun 2022)", showarrow: true, arrowhead: 2, ax: -95, ay: -18, font: { size: 12, color: COLORS.crimson } },
+            { x: "2026-09-01", y: 3.72, text: "Sep 2026: 3.72%", showarrow: true, arrowhead: 2, ax: -45, ay: -35, font: { size: 11, color: COLORS.crimson } }
+          ]
+        }, PLOT_CONFIG);
+        renderedSlides.add(2);
+      }
+
+      if (index === 3 && !renderedSlides.has(3)) {
+        Plotly.newPlot("chart-unemp", [{
+          x: dates,
+          y: unempRates,
+          type: "scatter",
+          mode: "lines",
+          name: "Unemployment Rate",
+          line: { color: COLORS.teal, width: 2.5 },
+          hovertemplate: "%{x|%b %Y}: <b>%{y:.1f}%</b><extra></extra>"
+        }], {
+          ...BASE_LAYOUT,
+          shapes: [
+            ...RECESSION_SHAPES,
+            { type: "line", xref: "paper", x0: 0, x1: 1, y0: 4.5, y1: 4.5, line: { color: "#334155", width: 2, dash: "dash" } }
+          ],
+          yaxis: { ...BASE_LAYOUT.yaxis, title: "Unemployment Rate (%)", range: [0, 16.2] },
+          annotations: [
+            { x: "2009-10-01", y: 10.0, text: "Post-GFC Peak: 10.0% (Oct 2009)", showarrow: true, arrowhead: 2, ax: 75, ay: -25, font: { size: 12, color: COLORS.teal } },
+            { x: "2020-04-01", y: 14.8, text: "COVID Shock: 14.8% (Apr 2020)", showarrow: true, arrowhead: 2, ax: -85, ay: -12, font: { size: 12, color: COLORS.teal } },
+            { x: "2023-04-01", y: 3.4, text: "50-Yr Low: 3.4%", showarrow: true, arrowhead: 2, ax: 15, ay: 35, font: { size: 11, color: COLORS.teal } },
+            { x: "2004-06-01", y: 4.5, text: "Full Employment Benchmark (~4.5%)", showarrow: false, yshift: -14, font: { size: 11, color: "#334155" } }
+          ]
+        }, PLOT_CONFIG);
+        renderedSlides.add(3);
+      }
+
+      if (index === 4 && !renderedSlides.has(4)) {
+        const eras = [
+          { name: "2001–2007 Pre-GFC", color: "#64748B" },
+          { name: "2008–2019 GFC & Recovery", color: COLORS.navy },
+          { name: "2020–2026 Pandemic & Tightening", color: COLORS.crimson }
+        ];
+
+        const traces = eras.map(e => {
+          const subset = MACRO_DATA.filter(d => d.era === e.name);
+          return {
+            x: subset.map(d => d.unemp),
+            y: subset.map(d => d.cpi),
+            text: subset.map(d => d.date.slice(0, 7)),
+            mode: "markers",
+            name: e.name,
+            marker: { size: 7, color: e.color, opacity: 0.78 },
+            hovertemplate: "<b>%{text}</b><br>Unemployment: %{x:.1f}%<br>CPI YoY: %{y:.2f}%<extra></extra>"
+          };
+        });
+
+        Plotly.newPlot("chart-phillips", traces, {
+          ...BASE_LAYOUT,
+          hovermode: "closest",
+          legend: { orientation: "h", y: 1.12 },
+          xaxis: { title: "Unemployment Rate (%)", gridcolor: "#E2E8F0", ticksuffix: "%", range: [2.8, 15.6] },
+          yaxis: { title: "CPI Inflation YoY (%)", gridcolor: "#E2E8F0", ticksuffix: "%", range: [-2.5, 9.8] },
+          shapes: [
+            { type: "rect", x0: 2.8, x1: 4.5, y0: 1.0, y1: 3.0, fillcolor: "rgba(0, 128, 128, 0.12)", line: { color: COLORS.teal, dash: "dot", width: 1.5 } }
+          ],
+          annotations: [
+            { x: 3.65, y: 0.45, text: "Mandate Zone", showarrow: false, font: { size: 11, color: COLORS.teal } },
+            { x: 14.8, y: 0.35, text: "Apr 2020 COVID Shock", showarrow: true, arrowhead: 2, ax: -40, ay: -45, font: { size: 11, color: COLORS.crimson } },
+            { x: 3.6, y: 8.98, text: "Jun 2022 Peak (8.98%)", showarrow: true, arrowhead: 2, ax: 65, ay: 0, font: { size: 11, color: COLORS.crimson } }
+          ]
+        }, PLOT_CONFIG);
+        renderedSlides.add(4);
+      }
+
+      if (index === 5 && !renderedSlides.has(5)) {
+        let both = 0, infOnly = 0, empOnly = 0, neither = 0;
+        MACRO_DATA.forEach(d => {
+          const okInf = d.cpi >= 1.0 && d.cpi <= 3.0;
+          const okEmp = d.unemp <= 4.5;
+          if (okInf && okEmp) both++;
+          else if (okInf) infOnly++;
+          else if (okEmp) empOnly++;
+          else neither++;
+        });
+
+        const total = MACRO_DATA.length;
+        const pct = n => ((n / total) * 100).toFixed(1);
+
+        document.getElementById("scorecardKpis").innerHTML = `
+          <div class="kpi teal">
+            <div class="kpi-value">${pct(both)}% <span style="font-size:0.95rem;font-weight:600;color:#64748B;">(${both}/${total} mos)</span></div>
+            <div class="kpi-label">Both Targets Met Simultaneously</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-value">${pct(infOnly + empOnly)}% <span style="font-size:0.95rem;font-weight:600;color:#64748B;">(${infOnly + empOnly}/${total} mos)</span></div>
+            <div class="kpi-label">One Mandate Target Met</div>
+          </div>
+          <div class="kpi crimson">
+            <div class="kpi-value">${pct(neither)}% <span style="font-size:0.95rem;font-weight:600;color:#64748B;">(${neither}/${total} mos)</span></div>
+            <div class="kpi-label">Neither Target Met (Shock Months)</div>
+          </div>
+        `;
+
+        Plotly.newPlot("chart-scorecard", [{
+          x: ["Both Met", "Inflation Only", "Employment Only", "Neither Met"],
+          y: [both, infOnly, empOnly, neither],
+          type: "bar",
+          marker: { color: [COLORS.teal, COLORS.navy, "#64748B", COLORS.crimson] },
+          text: [both, infOnly, empOnly, neither].map(v => `${v} mos (${pct(v)}%)`),
+          textposition: "outside",
+          hovertemplate: "%{x}: <b>%{y} months</b><extra></extra>"
+        }], {
+          ...BASE_LAYOUT,
+          hovermode: "closest",
+          margin: { t: 25, r: 20, b: 40, l: 50 },
+          yaxis: { ...BASE_LAYOUT.yaxis, ticksuffix: "", title: "Number of Months", range: [0, Math.max(both, infOnly, empOnly, neither) + 22] }
+        }, PLOT_CONFIG);
+        renderedSlides.add(5);
+      }
+    }
+
+    // =========================================================================
+    // 3. SLIDE NAVIGATION & CONTROLS
+    // =========================================================================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    const pills = document.querySelectorAll(".nav-pill");
+    const progressFill = document.getElementById("progressFill");
+    const slideCounter = document.getElementById("slideCounter");
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[currentSlide].classList.remove("active");
+      pills[currentSlide].classList.remove("active");
+      currentSlide = idx;
+      slides[currentSlide].classList.add("active");
+      pills[currentSlide].classList.add("active");
+
+      progressFill.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+      slideCounter.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+      document.getElementById("prevBtn").disabled = currentSlide === 0;
+      document.getElementById("nextBtn").disabled = currentSlide === slides.length - 1;
+
+      renderSlideChart(currentSlide);
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    pills.forEach(p => p.addEventListener("click", () => goToSlide(Number(p.dataset.slide))));
+    document.getElementById("prevBtn").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
+      if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
+    });
+
+    function toggleVideo(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    document.getElementById("prevBtn").disabled = true;
+  </script>
+</body>
+</html>
